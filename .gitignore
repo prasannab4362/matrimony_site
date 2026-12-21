@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+.env.*
+!.env.example
+*.log
+docs/demo-video.mp4
+.DS_Store
+Thumbs.db

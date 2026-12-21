@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vaniya Chettiar Varan | Register profile</title>
+  <meta name="theme-color" content="#7a1c2c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="/">
+        <img src="/icons/logo.svg" alt="" width="48" height="48">
+        <span><b data-site="name">Vaniya Chettiar Varan</b><small data-site="nameTa">வாணிய செட்டியார் வரன்</small></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/" data-i18n="browse">Browse</a>
+        <a href="/register" class="active" data-i18n="register">Register</a>
+        <a href="/#contact" data-i18n="contact">Contact</a>
+      </nav>
+      <button class="lang-btn" id="langBtn" type="button" data-i18n="langBtn">தமிழ்</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <h1>Register a profile <span style="display:block;font-size:.7em;color:var(--muted)">வரன் பதிவு செய்ய</span></h1>
+      <p>Free registration. Your profile will appear on the website after verification by our team. Phone numbers are kept private.<br>
+      இலவசப் பதிவு. எங்கள் குழு சரிபார்த்த பிறகு உங்கள் வரன் இணையதளத்தில் வெளியிடப்படும். தொலைபேசி எண் பொதுவில் காட்டப்படாது.</p>
+    </div>
+    <div id="msg"></div>
+    <form id="regForm" novalidate>
+      <div id="formFields"></div>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="check" style="margin:1rem 0"><input type="checkbox" id="agree" required> I confirm these details are correct and I have the family's permission to publish them. / இந்த விவரங்கள் சரியானவை, வெளியிட குடும்பத்தினர் அனுமதி உள்ளது.</label>
+      <button class="btn btn-block" type="submit" id="submitBtn">Submit profile / சமர்ப்பிக்க</button>
+    </form>
+    <div id="done" class="form-card success-box" hidden>
+      <div class="tick" id="tick"></div>
+      <h2 style="justify-content:center">Thank you! / நன்றி!</h2>
+      <p>Your profile <b id="newId"></b> has been received. It will be visible after verification. We may contact you on the phone number you provided.</p>
+      <p>உங்கள் வரன் பெறப்பட்டது. சரிபார்த்த பிறகு இணையதளத்தில் தெரியும்.</p>
+      <p><a class="btn btn-wa" data-wa="hello" target="_blank" rel="noopener">WhatsApp us</a> <a class="btn btn-ghost" href="/">Browse profiles</a></p>
+    </div>
+  </main>
+
+  <footer>© <span id="year"></span> <span data-site="name"></span> · <a href="/">Home</a></footer>
+
+  <nav class="bnav" aria-label="Quick menu">
+    <a href="/#browse"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.6 10.8l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg><span data-i18n="browse">Browse</span></a>
+    <a href="/#porutham"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.4-9.3C1.3 8.4 3.3 5 6.6 5c2 0 3.4 1.1 4.1 2.3h.6C12 6.1 13.4 5 15.4 5c3.3 0 5.3 3.4 4 6.7C19.5 16.4 12 21 12 21z"/></svg><span data-i18n="poruthamNav">Porutham</span></a>
+    <a href="/register" class="on" aria-current="page" data-if-reg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z"/></svg><span data-i18n="register">Register</span></a>
+    <a href="/#contact"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg><span data-i18n="contact">Contact</span></a>
+  </nav>
+  <script src="/js/common.js"></script>
+  <script src="/js/register.js"></script>
+</body>
+</html>

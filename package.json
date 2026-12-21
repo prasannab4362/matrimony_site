@@ -1,0 +1,19 @@
+{
+  "name": "vaniya-chettiar-varan",
+  "version": "1.0.0",
+  "description": "Vaniya Chettiar Varan - community matrimony portal (web + mobile PWA) with admin panel and Groq AI search assistant",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "mysql2": "^3.27.0"
+  }
+}

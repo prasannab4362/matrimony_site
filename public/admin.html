@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vaniya Chettiar Varan | Admin</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#7a1c2c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="/">
+        <img src="/icons/logo.svg" alt="" width="48" height="48">
+        <span><b data-site="name">Vaniya Chettiar Varan</b><small>Admin panel / நிர்வாகம்</small></span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="/" target="_blank">View site</a>
+      <button class="btn btn-ghost btn-sm" id="logout" type="button" hidden>Logout</button>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <main class="admin-wrap" id="loginView" hidden>
+    <form class="form-card login-box" id="loginForm">
+      <h2>Admin login <span class="ta">நிர்வாக உள்நுழைவு</span></h2>
+      <div id="loginMsg"></div>
+      <label for="pw">Password / கடவுச்சொல்</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn btn-block" style="margin-top:1rem" type="submit">Login</button>
+    </form>
+  </main>
+
+  <!-- App -->
+  <main class="admin-wrap" id="appView" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="list" class="on">Profiles / வரன்கள்</button>
+      <button type="button" data-tab="form" id="tabForm">+ Add profile / புதிய வரன்</button>
+      <button type="button" data-tab="settings">Settings / அமைப்புகள்</button>
+    </div>
+
+    <section id="tab-list">
+      <div class="stats-row" id="stats"></div>
+      <div class="toolbar">
+        <input type="search" id="aq" placeholder="Search ID, name, town, phone…">
+        <select id="astatus">
+          <option value="">All status</option>
+          <option value="pending">Pending (new registrations)</option>
+          <option value="approved">Approved (visible)</option>
+          <option value="hidden">Hidden</option>
+          <option value="married">Married</option>
+        </select>
+        <select id="agender"><option value="">Brides & grooms</option><option value="Female">Brides</option><option value="Male">Grooms</option></select>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-sm" type="button" id="addBtn">+ Add profile</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="backupBtn">Download backup</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="demoBtn" hidden>Remove sample profiles</button>
+      </div>
+      <div class="a-list" id="alist"></div>
+    </section>
+
+    <section id="tab-form" hidden>
+      <div class="page-head"><h1 id="formTitle">Add profile</h1></div>
+      <div id="formMsg"></div>
+      <form id="pform" novalidate>
+        <div id="pfields"></div>
+        <div class="toolbar" style="position:sticky;bottom:0;background:var(--cream);padding:.7rem 0;z-index:5">
+          <button class="btn" type="submit" id="saveBtn">Save profile</button>
+          <button class="btn btn-ghost" type="button" id="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="tab-settings" hidden>
+      <div id="setMsg"></div>
+      <form id="sform">
+        <div class="form-card">
+          <h2>Website text <span class="ta">இணையதள உரை</span></h2>
+          <div class="fgrid">
+            <div><label for="s_siteName">Site name (English)</label><input id="s_siteName" name="siteName"></div>
+            <div><label for="s_siteNameTa">Site name (Tamil)</label><input id="s_siteNameTa" name="siteNameTa"></div>
+            <div><label for="s_tagline">Headline (English)</label><input id="s_tagline" name="tagline"></div>
+            <div><label for="s_taglineTa">Headline (Tamil)</label><input id="s_taglineTa" name="taglineTa"></div>
+            <div class="wide"><label for="s_aboutText">About text (English)</label><textarea id="s_aboutText" name="aboutText"></textarea></div>
+            <div class="wide"><label for="s_aboutTextTa">About text (Tamil)</label><textarea id="s_aboutTextTa" name="aboutTextTa"></textarea></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <h2>Contact details <span class="ta">தொடர்பு விவரம்</span></h2>
+          <div class="fgrid">
+            <div><label for="s_contactName">Contact person</label><input id="s_contactName" name="contactName"></div>
+            <div><label for="s_phone">Phone (shown on site)</label><input id="s_phone" name="phone" type="tel"></div>
+            <div><label for="s_whatsapp">WhatsApp number with country code</label><input id="s_whatsapp" name="whatsapp" type="tel" placeholder="919876543210"><div class="hint">Digits only, e.g. 919876543210. All "Enquire on WhatsApp" buttons go to this number.</div></div>
+            <div><label for="s_email">Email</label><input id="s_email" name="email" type="email"></div>
+            <div class="wide"><label for="s_address">Address</label><input id="s_address" name="address"></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <h2>Options <span class="ta">விருப்பங்கள்</span></h2>
+          <div class="fgrid">
+            <label class="check wide"><input type="checkbox" name="allowRegistration"> Allow visitors to register profiles online (they appear after you approve)</label>
+            <label class="check wide"><input type="checkbox" name="showHoroscope"> Visitors can view uploaded Jathagam files</label>
+            <label class="check wide"><input type="checkbox" name="showContact"> Show each family's phone number publicly (off = all enquiries come to your WhatsApp)</label>
+            <div><label for="s_idPrefix">Profile ID prefix</label><input id="s_idPrefix" name="idPrefix" maxlength="6"><div class="hint">Letters only. Used for new profiles, e.g. VCV1025.</div></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <h2>Districts list <span class="ta">மாவட்டங்கள்</span></h2>
+          <label for="s_districts">One per line: English | Tamil</label>
+          <textarea id="s_districts" rows="10" style="font-family:monospace"></textarea>
+          <div class="hint">Add, remove or reorder districts. Example: <code>Cuddalore | கடலூர்</code></div>
+        </div>
+        <button class="btn" type="submit">Save settings</button>
+      </form>
+
+      <form class="form-card" id="pwForm" style="margin-top:1.5rem;max-width:480px">
+        <h2>Change admin password <span class="ta">கடவுச்சொல் மாற்ற</span></h2>
+        <div id="pwMsg"></div>
+        <label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required>
+        <label for="pwNew" style="margin-top:.6rem">New password (min 8 characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" style="margin-top:1rem" type="submit">Change password</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

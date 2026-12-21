@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vaniya Chettiar Varan | வாணிய செட்டியார் வரன்</title>
+  <meta name="description" content="Vaniya Chettiar Varan — browse bride and groom profiles by star, rasi, district and age. வாணிய செட்டியார் வரன் தகவல் மையம்.">
+  <meta name="theme-color" content="#7a1c2c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta property="og:title" content="Vaniya Chettiar Varan | வாணிய செட்டியார் வரன்">
+  <meta property="og:description" content="Bride & groom profiles for the Vaniya Chettiar community.">
+  <meta property="og:image" content="/icons/icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Marcellus&family=Mukta+Malar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="/">
+        <img src="/icons/logo.svg" alt="" width="48" height="48">
+        <span><b data-site="name">Vaniya Chettiar Varan</b><small data-site="nameTa">வாணிய செட்டியார் வரன்</small></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/" class="active" data-i18n="browse">Browse</a>
+        <a href="/register" data-i18n="register" data-if-reg>Register</a>
+        <a href="#porutham" data-i18n="poruthamNav">Porutham</a>
+        <a href="#contact" data-i18n="contact">Contact</a>
+      </nav>
+      <button class="sl-btn" id="slBtn" type="button" aria-label="Shortlist">♥ <span id="slCount">0</span></button>
+      <button class="lang-btn" id="langBtn" type="button" data-i18n="langBtn">தமிழ்</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-collage" id="heroCollage" aria-hidden="true"></div>
+    <div class="hero-in">
+      <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="heroEyebrow">Vaniya Chettiar Matrimony</span></p>
+      <h1 data-site="tagline">Trusted matrimony for the Vaniya Chettiar community</h1>
+      <p class="slogan" data-i18n="slogan">Marriages are made in heaven — we help you find yours, star by star.</p>
+      <div class="gender-tabs" role="tablist" id="genderTabs">
+        <button type="button" role="tab" data-g="" class="on"><span data-i18n="all">All</span> <span class="n" id="nAll"></span></button>
+        <button type="button" role="tab" data-g="Female"><span data-i18n="brides">Brides</span> <span class="n" id="nF"></span></button>
+        <button type="button" role="tab" data-g="Male"><span data-i18n="grooms">Grooms</span> <span class="n" id="nM"></span></button>
+      </div>
+      <form class="quick" id="quickForm" role="search">
+        <label for="quickQ" class="sr-only" data-i18n="search">Search</label>
+        <input id="quickQ" type="search" data-i18n-ph="searchPh" placeholder="Search by ID, name, job, town…" autocomplete="off">
+        <button class="btn btn-gold" type="submit"><span data-i18n="search">Search</span></button>
+      </form>
+      <button class="hero-ai" type="button" id="heroAi"><span id="heroAiIcon"></span><span data-i18n="askAi">Ask our AI assistant to find a match</span></button>
+      <div class="trust">
+        <div><b id="tTotal">0</b><span data-i18n="tProfiles">Verified profiles</span></div>
+        <div><b>27</b><span data-i18n="tStars">Stars & 12 Rasis</span></div>
+        <div><b>38+</b><span data-i18n="tDistricts">Districts covered</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured" id="featuredSec" hidden>
+    <div class="featured-in">
+      <div class="sec-title"><span class="orn"></span><h2 data-i18n="featuredTitle">Featured Brides & Grooms</h2><span class="orn"></span></div>
+      <div class="rail" id="featuredRail"></div>
+    </div>
+  </section>
+
+  <main class="layout" id="browse">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="filters-head">
+        <h2><span id="filterIcon"></span><span data-i18n="filters">Filters</span></h2>
+        <button type="button" class="chip-clear" id="resetBtn" data-i18n="reset">Reset</button>
+        <button type="button" class="f-close" id="closeFilters" aria-label="Close"></button>
+      </div>
+      <div class="f-group">
+        <label for="fGender" data-i18n="gender">Gender</label>
+        <select id="fGender" data-f="gender"></select>
+      </div>
+      <div class="f-group">
+        <label for="fStar" data-i18n="star">Star (Nakshatram)</label>
+        <select id="fStar" data-f="star"></select>
+      </div>
+      <div class="f-group">
+        <label for="fRasi" data-i18n="rasi">Rasi (Zodiac)</label>
+        <select id="fRasi" data-f="rasi"></select>
+      </div>
+      <div class="f-group">
+        <label for="fDistrict" data-i18n="district">District</label>
+        <select id="fDistrict" data-f="district"></select>
+      </div>
+      <div class="f-group">
+        <label for="fTown" data-i18n="town">Town / City</label>
+        <input id="fTown" type="text" data-f="town" data-i18n-ph="townPh" placeholder="e.g. Neyveli" autocomplete="off">
+      </div>
+      <div class="f-group">
+        <label data-i18n="age">Age</label>
+        <div class="age-row">
+          <select id="fMin" data-f="minAge" aria-label="Minimum age"></select>
+          <span>–</span>
+          <select id="fMax" data-f="maxAge" aria-label="Maximum age"></select>
+        </div>
+        <div class="age-note" data-i18n="ageNote"></div>
+      </div>
+      <div class="f-group">
+        <label for="fMarital" data-i18n="maritalStatus">Marital status</label>
+        <select id="fMarital" data-f="marital"></select>
+      </div>
+      <div class="f-group">
+        <label for="fDosham" data-i18n="dosham">Dosham</label>
+        <select id="fDosham" data-f="dosham"></select>
+      </div>
+      <div class="f-group">
+        <label class="check"><input type="checkbox" data-f="photo" value="1"> <span data-i18n="withPhoto">With photo only</span></label>
+        <label class="check" style="margin-top:.4rem"><input type="checkbox" data-f="jathagam" value="1"> <span data-i18n="withJathagam">With Jathagam uploaded</span></label>
+      </div>
+      <div class="f-group">
+        <label for="fQ" data-i18n="keyword">Keyword</label>
+        <input id="fQ" type="search" data-f="q" data-i18n-ph="keywordPh" placeholder="Education, job, ID…" autocomplete="off">
+      </div>
+      <div class="f-actions">
+        <button type="button" class="btn f-done" id="doneFilters"><span data-i18n="showResults">Show results</span>&nbsp;(<span id="doneCount">0</span>)</button>
+      </div>
+    </aside>
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+    <section class="results" aria-live="polite">
+      <div class="results-bar">
+        <div class="count"><span id="count">0</span> <span data-i18n="profiles" style="color:inherit">profiles</span></div>
+        <button type="button" class="btn btn-ghost btn-sm btn-filter" id="openFilters"><span id="filterIcon2"></span><span data-i18n="filters">Filters</span><span id="fCount"></span></button>
+        <label for="sort" class="sr-only">Sort</label>
+        <select id="sort">
+          <option value="newest" data-i18n="sortNew">Newest first</option>
+          <option value="ageAsc" data-i18n="sortYoung">Age: youngest first</option>
+          <option value="ageDesc" data-i18n="sortOld">Age: oldest first</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden><b data-i18n="noResults">No profiles found</b><span data-i18n="noResultsHint"></span></div>
+      <div class="more-wrap"><button type="button" class="btn btn-ghost" id="more" hidden data-i18n="loadMore">Load more</button></div>
+    </section>
+  </main>
+
+  <section class="pm-sec" id="porutham">
+    <div class="pm-in">
+      <div class="sec-title"><span class="orn"></span><h2 data-i18n="pmTitle">Free Thirumana Porutham Check</h2><span class="orn"></span></div>
+      <p class="pm-sub" data-i18n="pmSub">Select the bride's and groom's star & rasi to see the star match instantly.</p>
+      <div class="pm-form">
+        <div class="pm-side"><h3 data-i18n="pmBride">Bride</h3><select id="pmGS" aria-label="Bride star"></select><select id="pmGR" aria-label="Bride rasi"></select></div>
+        <div class="pm-heart">❤</div>
+        <div class="pm-side"><h3 data-i18n="pmGroom">Groom</h3><select id="pmBS" aria-label="Groom star"></select><select id="pmBR" aria-label="Groom rasi"></select></div>
+      </div>
+      <div class="pm-go"><button type="button" class="btn btn-gold" id="pmBtn" data-i18n="pmCheck">Check Porutham</button></div>
+      <div id="pmOut"></div>
+    </div>
+  </section>
+
+  <section class="stories">
+    <div class="stories-in">
+      <div class="sec-title"><span class="orn"></span><h2 data-i18n="storiesTitle">Happy Couples</h2><span class="orn"></span></div>
+      <div class="story-grid">
+        <figure class="story"><blockquote data-i18n="story1">“Our families matched our stars right here. Within three months we were married at Neyveli!”</blockquote><figcaption>Karthikeyan & Lavanya · Neyveli</figcaption></figure>
+        <figure class="story"><blockquote data-i18n="story2">“The star and district filters made it so easy. We found a perfect match from our own community.”</blockquote><figcaption>Saravanan & Meena · Cuddalore</figcaption></figure>
+        <figure class="story"><blockquote data-i18n="story3">“Simple, trustworthy and personal. The WhatsApp support helped our parents a lot.”</blockquote><figcaption>Bharath & Gayathri · Chennai</figcaption></figure>
+      </div>
+      <p class="story-note" data-i18n="storyNote">Sample testimonials for demonstration.</p>
+    </div>
+  </section>
+
+  <section class="band" id="contact">
+    <div class="band-in">
+      <div>
+        <h2 data-i18n="howTitle">How it works</h2>
+        <p data-site="about"></p>
+        <div class="steps">
+          <div class="step"><i>1</i><span data-i18n="how1"></span></div>
+          <div class="step"><i>2</i><span data-i18n="how2"></span></div>
+          <div class="step"><i>3</i><span data-i18n="how3"></span></div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <h2 data-i18n="contactUs" style="font-size:1.3rem">Contact us</h2>
+        <p><b data-site="contactName"></b></p>
+        <p><span id="icPhone"></span><a data-tel data-site="phone"></a></p>
+        <p data-if-email><span id="icMail"></span><span data-site="email"></span></p>
+        <p><span id="icPin"></span><span data-site="address"></span></p>
+        <a class="btn btn-wa" data-wa="hello" target="_blank" rel="noopener"><span id="icWa"></span><span data-i18n="chatWa">Chat on WhatsApp</span></a>
+        <a class="btn btn-gold" href="/register" data-if-reg><span data-i18n="registerFree">Register your profile</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="year"></span> <span data-site="name"></span> · <span data-site="nameTa"></span> · <a href="/admin" data-i18n="admin">Admin</a>
+  </footer>
+
+  <!-- AI chat -->
+  <button class="chat-fab" id="chatFab" type="button" aria-controls="chat"><span class="dot"></span><span id="fabIcon"></span><span>AI</span></button>
+  <div class="chat" id="chat" hidden role="dialog" aria-label="AI assistant">
+    <div class="chat-head">
+      <div class="av">AI</div>
+      <div><b data-i18n="aiName">Varan AI Assistant</b><small data-i18n="aiSub">Ask in Tamil or English</small></div>
+      <button class="icon-btn" type="button" id="chatClose" aria-label="Close"></button>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <form class="chat-form" id="chatForm">
+      <label for="chatIn" class="sr-only">Message</label>
+      <input id="chatIn" type="text" autocomplete="off" maxlength="500" data-i18n-ph="aiPh" placeholder="Type your request…">
+      <button class="btn" type="submit" aria-label="Send" id="chatSend"></button>
+    </form>
+  </div>
+
+  <!-- Profile details -->
+  <dialog class="sheet" id="profileDlg" aria-label="Profile details">
+    <div class="dlg-top"><b id="dlgId"></b><button class="icon-btn" type="button" id="dlgShare" aria-label="Share"></button><button class="icon-btn" type="button" id="dlgClose" aria-label="Close"></button></div>
+    <div id="dlgBody"></div>
+  </dialog>
+
+  <nav class="bnav" aria-label="Quick menu">
+    <a href="/#browse" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.6 10.8l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg><span data-i18n="browse">Browse</span></a>
+    <a href="/#porutham"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.4-9.3C1.3 8.4 3.3 5 6.6 5c2 0 3.4 1.1 4.1 2.3h.6C12 6.1 13.4 5 15.4 5c3.3 0 5.3 3.4 4 6.7C19.5 16.4 12 21 12 21z"/></svg><span data-i18n="poruthamNav">Porutham</span></a>
+    <a href="/register" data-if-reg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4z"/></svg><span data-i18n="register">Register</span></a>
+    <a href="/#contact"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg><span data-i18n="contact">Contact</span></a>
+  </nav>
+  <script src="/js/common.js"></script>
+  <script src="/js/porutham.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

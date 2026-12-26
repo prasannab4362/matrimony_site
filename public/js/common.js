@@ -213,7 +213,8 @@ window.VC = (() => {
       { k: 'lagnam', l: ['Lagnam', 'லக்னம்'], type: 'select', opts: 'rasis' },
       { k: 'dosham', l: ['Dosham', 'தோஷம்'], type: 'select', opts: 'dosham' },
       { k: 'kulam', l: ['Kulam / Gothram', 'குலம் / கோத்திரம்'] },
-      { k: 'jathagam', l: ['Jathagam (horoscope) — photo or PDF', 'ஜாதகம் — புகைப்படம் அல்லது PDF'], type: 'jathagam', wide: 1 },
+      { k: 'planets', type: 'planets', wide: 1 },
+      { k: 'jathagam', l: ['Jathagam (horoscope) — photo or PDF', 'ஜாதகம் — புகைப்படம் அல்லது PDF'], type: 'jathagam', wide: 1, hint: ['Optional', 'விருப்பமிருந்தால் மட்டும்'] },
     ] },
     { sec: ['Education & Job', 'கல்வி & வேலை'], fields: [
       { k: 'education', l: ['Education', 'கல்வி'], ph: 'B.E., MBA, B.Sc…' },
@@ -253,6 +254,32 @@ window.VC = (() => {
     return first + list.map((o) => `<option value="${esc(o.en)}"${o.en === val ? ' selected' : ''}>${esc(both(o))}</option>`).join('');
   }
 
+  /* ---------------- Jathagam chart (South Indian rasi kattam) ---------------- */
+  // Fixed house positions: [row, column] in a 4x4 grid; the middle 2x2 holds the title.
+  const HOUSES = { Meenam: [1, 1], Mesham: [1, 2], Rishabam: [1, 3], Mithunam: [1, 4], Kadagam: [2, 4], Simmam: [3, 4],
+    Kanni: [4, 4], Thulam: [4, 3], Viruchigam: [4, 2], Dhanusu: [4, 1], Magaram: [3, 1], Kumbam: [2, 1] };
+  function jathagamChart(p, always) {
+    const pl = p.planets || {};
+    if (!always && !Object.keys(pl).length) return '';
+    const ta = lang === 'ta';
+    return `<div class="jk">${meta.rasis.map((r) => {
+      const [row, col] = HOUSES[r.en];
+      const inside = meta.planets.filter((x) => pl[x.en] === r.en).map((x) => `<b title="${esc(both(x))}">${esc(ta ? x.shortTa : x.short)}</b>`);
+      if (p.lagnam === r.en) inside.unshift(`<b class="la" title="Lagnam / லக்னம்">${ta ? 'ல' : 'La'}</b>`);
+      return `<div class="jk-h" style="grid-area:${row}/${col}"><small>${esc(ta ? r.ta : r.en)}</small><span>${inside.join('')}</span></div>`;
+    }).join('')}<div class="jk-mid">${ta ? 'ராசி' : 'Rasi'}</div></div>`;
+  }
+  const oppositeRasi = (en) => {
+    const i = meta.rasis.findIndex((r) => r.en === en);
+    return i < 0 ? '' : meta.rasis[(i + 6) % 12].en;
+  };
+  function planetsHtml(p) {
+    const pl = p.planets || {};
+    return `<div class="jk-title">Jathagam chart <span class="ta">/ ஜாதக கட்டம்</span></div>
+      <div class="hint">Choose the rasi where each planet is placed. / ஒவ்வொரு கிரகமும் இருக்கும் ராசியைத் தேர்வு செய்யவும்.</div>
+      <div class="jk-form"><div class="jk-sel">${meta.planets.map((x) => `<div><label for="f_planet_${x.en}">${esc(x.ta)} <span class="ta">/ ${esc(x.eng === x.en ? x.en : `${x.en} (${x.eng})`)}</span></label><select id="f_planet_${x.en}" name="planet_${x.en}">${optionsHtml('rasis', pl[x.en] || '')}</select></div>`).join('')}</div><div id="jkLive"></div></div>`;
+  }
+
   // Renders the form into `root`. Returns { getFormData() } which builds a FormData ready to send.
   function renderProfileForm(root, profile, { admin = false } = {}) {
     const p = profile || {};
@@ -261,6 +288,7 @@ window.VC = (() => {
     for (const sec of FORM) {
       html += `<section class="form-card"><h2>${esc(sec.sec[0])} <span class="ta">${esc(sec.sec[1])}</span></h2><div class="fgrid">`;
       for (const f of sec.fields) {
+        if (f.type === 'planets') { html += `<div class="wide">${planetsHtml(p)}</div>`; continue; }
         const id = 'f_' + f.k;
         const lab = `<label for="${id}" class="${f.req ? 'req' : ''}">${esc(f.l[0])} <span class="ta">/ ${esc(f.l[1])}</span></label>`;
         const v = p[f.k] == null ? '' : p[f.k];
@@ -326,8 +354,24 @@ window.VC = (() => {
     $('#f_star', root).addEventListener('change', (e) => {
       const s = findItem(meta.stars, e.target.value);
       const r = $('#f_rasi', root);
-      if (s && s.rasis.length === 1 && !r.value) r.value = s.rasis[0];
+      if (s && s.rasis.length === 1 && !r.value) { r.value = s.rasis[0]; r.dispatchEvent(new Event('change')); }
     });
+    // Jathagam chart: live preview, plus two fixed rules —
+    // the Moon sits in the person's rasi, and Rahu / Ketu are always opposite each other.
+    const planetSel = (en) => $('#f_planet_' + en, root);
+    const drawChart = () => {
+      const planets = {};
+      for (const x of meta.planets) if (planetSel(x.en).value) planets[x.en] = planetSel(x.en).value;
+      $('#jkLive', root).innerHTML = jathagamChart({ planets, lagnam: $('#f_lagnam', root).value }, true);
+    };
+    for (const x of meta.planets) planetSel(x.en).addEventListener('change', drawChart);
+    $('#f_lagnam', root).addEventListener('change', drawChart);
+    $('#f_rasi', root).addEventListener('change', (e) => { planetSel('Chandran').value = e.target.value; drawChart(); });
+    for (const [a, b] of [['Rahu', 'Ketu'], ['Ketu', 'Rahu']]) {
+      planetSel(a).addEventListener('change', (e) => { planetSel(b).value = oppositeRasi(e.target.value); drawChart(); });
+    }
+    if (!p.planets && p.rasi) planetSel('Chandran').value = p.rasi;
+    drawChart();
     drawPhotos(); drawJath();
 
     return {
@@ -347,5 +391,5 @@ window.VC = (() => {
     };
   }
 
-  return { init, t, setLang, getLang, esc, $, $$, api, waLink, lbl, both, avatar, photoOf, icon, toast, compressImage, renderProfileForm, applyI18n, get meta() { return meta; } };
+  return { init, t, setLang, getLang, esc, $, $$, api, waLink, lbl, both, avatar, photoOf, icon, toast, compressImage, renderProfileForm, jathagamChart, applyI18n, get meta() { return meta; } };
 })();

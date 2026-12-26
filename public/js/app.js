@@ -253,7 +253,7 @@
           ${p.maritalStatus ? `<span class="pill">${esc(lbl('marital', p.maritalStatus))}</span>` : ''}
         </div>
         ${sec(t('basic'), kv([[t('dob'), fmtDate(p.dob)], [t('birthTime'), p.birthTime], [t('birthPlace'), p.birthPlace], [t('height'), p.height], [t('complexion'), lbl('complexion', p.complexion)]]))}
-        ${sec(t('horoscope'), kv([[t('star'), lbl('stars', p.star)], [t('rasi'), `${lbl('rasis', p.rasi)} (${(meta.rasis.find((r) => r.en === p.rasi) || {}).zodiac || ''})`], [t('lagnam'), lbl('rasis', p.lagnam)], [t('dosham'), lbl('dosham', p.dosham)], [t('kulam'), p.kulam]]))}
+        ${sec(t('horoscope'), kv([[t('star'), lbl('stars', p.star)], [t('rasi'), `${lbl('rasis', p.rasi)} (${(meta.rasis.find((r) => r.en === p.rasi) || {}).zodiac || ''})`], [t('lagnam'), lbl('rasis', p.lagnam)], [t('dosham'), lbl('dosham', p.dosham)], [t('kulam'), p.kulam]]) + VC.jathagamChart(p))}
         ${sec(t('eduJob'), kv([[t('education'), p.education], [t('occupation'), p.occupation], [t('workPlace'), p.workPlace], [t('income'), p.income]]))}
         ${sec(t('family'), kv([[t('father'), [p.fatherName, p.fatherOccupation].filter(Boolean).join(' — ')], [t('mother'), [p.motherName, p.motherOccupation].filter(Boolean).join(' — ')], [t('siblings'), p.siblings], [t('nativePlace'), p.nativePlace]]))}
         ${p.about ? sec(t('aboutMe'), `<p>${esc(p.about)}</p>`) : ''}

@@ -166,6 +166,13 @@ function buildProfile(body, files, existing, isAdmin) {
   p.district = pick(settings.districts, 'district');
   p.maritalStatus = pick(C.MARITAL, 'maritalStatus') || 'Never Married';
   p.dosham = pick(C.DOSHAM, 'dosham');
+  // Jathagam chart: planet -> rasi (all optional)
+  p.planets = {};
+  for (const { en } of C.PLANETS) {
+    const sent = body['planet_' + en];
+    const v = sent === undefined ? ((existing && existing.planets) || {})[en] : matchKey(C.RASIS, str(sent));
+    if (v) p.planets[en] = v;
+  }
   p.complexion = pick(C.COMPLEXION, 'complexion');
   if (body.dob !== undefined) p.dob = /^\d{4}-\d{2}-\d{2}$/.test(str(body.dob)) ? body.dob : '';
 
@@ -256,6 +263,7 @@ app.get('/api/meta', (req, res) => {
     settings: publicSettings(s),
     stars: C.STARS.map(({ en, ta, rasis }) => ({ en, ta, rasis })),
     rasis: C.RASIS.map(({ en, ta, zodiac }) => ({ en, ta, zodiac })),
+    planets: C.PLANETS,
     districts: s.districts,
     marital: C.MARITAL, dosham: C.DOSHAM, complexion: C.COMPLEXION, genders: C.GENDERS,
     counts: { total: live.length, female: live.filter((p) => p.gender === 'Female').length, male: live.filter((p) => p.gender === 'Male').length },

@@ -485,3 +485,17 @@ img { max-width: 100%; }
 }
 @media (min-width: 860px) { .bnav { display: none; } }
 @media print { .bnav, .chat-fab { display: none; } }
+
+/* jathagam chart (rasi kattam) */
+.jk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(68px, auto)); gap: 1px;
+  width: 100%; max-width: 420px; margin: .8rem auto 0; background: var(--gold); border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; }
+.jk-h { background: #fffaf2; padding: .25rem .3rem; min-width: 0; }
+.jk-h small { display: block; color: var(--muted); font-size: .68rem; line-height: 1.3; overflow-wrap: anywhere; }
+.jk-h span { display: flex; flex-wrap: wrap; gap: .1rem .35rem; }
+.jk-h b { color: var(--maroon); font-size: .9rem; line-height: 1.35; }
+.jk-h b.la { color: var(--green); }
+.jk-mid { grid-area: 2 / 2 / 4 / 4; background: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 1.4rem; color: var(--wine); }
+.jk-title { font-weight: 600; margin-top: .4rem; }
+.jk-title .ta { font-weight: 500; color: var(--muted); }
+.jk-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin-top: .7rem; }
+@media (min-width: 860px) { .jk-form { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1.2rem; align-items: start; } .jk-form .jk { margin-top: .7rem; } }

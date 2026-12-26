@@ -486,7 +486,7 @@ img { max-width: 100%; }
 @media (min-width: 860px) { .bnav { display: none; } }
 @media print { .bnav, .chat-fab { display: none; } }
 
-/* jathagam chart (rasi kattam) */
+/* jathagam charts (rasi + amsam kattam) */
 .jk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(68px, auto)); gap: 1px;
   width: 100%; max-width: 420px; margin: .8rem auto 0; background: var(--gold); border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; }
 .jk-h { background: #fffaf2; padding: .25rem .3rem; min-width: 0; }
@@ -497,5 +497,18 @@ img { max-width: 100%; }
 .jk-mid { grid-area: 2 / 2 / 4 / 4; background: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 1.4rem; color: var(--wine); }
 .jk-title { font-weight: 600; margin-top: .4rem; }
 .jk-title .ta { font-weight: 500; color: var(--muted); }
-.jk-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin-top: .7rem; }
-@media (min-width: 860px) { .jk-form { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1.2rem; align-items: start; } .jk-form .jk { margin-top: .7rem; } }
+.jk-name { text-align: center; font-weight: 700; color: var(--wine); margin-top: 1.1rem; }
+.jk-name .ta { font-weight: 500; color: var(--muted); }
+/* editable: 4 dropdowns in every box. The select is invisible on top of the short name,
+   so the box stays compact while the open list shows full names. */
+.jk-edit { max-width: 640px; margin-top: .4rem; }
+.jk-edit .jk-h { padding: .25rem; }
+.jk-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 3px; margin-top: 2px; }
+.jk-slot { position: relative; height: 32px; border: 1px dashed var(--line); border-radius: 6px; background: #fff; display: grid; place-items: center; }
+.jk-slot i { font-style: normal; font-size: .9rem; line-height: 1; color: var(--muted); }
+.jk-slot.on { border: 1px solid var(--gold); background: var(--gold-l); }
+.jk-slot.on i { font-weight: 700; color: var(--maroon); }
+.jk-slot.la i { color: var(--green); }
+.jk-slot select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.jk-slot:hover { border-color: var(--gold); }
+.jk-slot:focus-within { outline: 2px solid var(--maroon); outline-offset: 1px; }

@@ -213,7 +213,7 @@ window.VC = (() => {
       { k: 'lagnam', l: ['Lagnam', 'லக்னம்'], type: 'select', opts: 'rasis' },
       { k: 'dosham', l: ['Dosham', 'தோஷம்'], type: 'select', opts: 'dosham' },
       { k: 'kulam', l: ['Kulam / Gothram', 'குலம் / கோத்திரம்'] },
-      { k: 'planets', type: 'planets', wide: 1 },
+      { k: 'charts', type: 'charts', wide: 1 },
       { k: 'jathagam', l: ['Jathagam (horoscope) — photo or PDF', 'ஜாதகம் — புகைப்படம் அல்லது PDF'], type: 'jathagam', wide: 1, hint: ['Optional', 'விருப்பமிருந்தால் மட்டும்'] },
     ] },
     { sec: ['Education & Job', 'கல்வி & வேலை'], fields: [
@@ -254,31 +254,100 @@ window.VC = (() => {
     return first + list.map((o) => `<option value="${esc(o.en)}"${o.en === val ? ' selected' : ''}>${esc(both(o))}</option>`).join('');
   }
 
-  /* ---------------- Jathagam chart (South Indian rasi kattam) ---------------- */
+  /* ---------------- Jathagam charts (South Indian kattam): Rasi on top, Amsam below ---------------- */
   // Fixed house positions: [row, column] in a 4x4 grid; the middle 2x2 holds the title.
   const HOUSES = { Meenam: [1, 1], Mesham: [1, 2], Rishabam: [1, 3], Mithunam: [1, 4], Kadagam: [2, 4], Simmam: [3, 4],
     Kanni: [4, 4], Thulam: [4, 3], Viruchigam: [4, 2], Dhanusu: [4, 1], Magaram: [3, 1], Kumbam: [2, 1] };
-  function jathagamChart(p, always) {
-    const pl = p.planets || {};
-    if (!always && !Object.keys(pl).length) return '';
-    const ta = lang === 'ta';
-    return `<div class="jk">${meta.rasis.map((r) => {
+  const CHARTS = { rasi: ['Rasi', 'ராசி'], amsam: ['Amsam', 'அம்சம்'] };
+  function kattam(kind, ta, box, cls = '') {
+    return `<div class="jk ${cls}">${meta.rasis.map((r) => {
       const [row, col] = HOUSES[r.en];
-      const inside = meta.planets.filter((x) => pl[x.en] === r.en).map((x) => `<b title="${esc(both(x))}">${esc(ta ? x.shortTa : x.short)}</b>`);
-      if (p.lagnam === r.en) inside.unshift(`<b class="la" title="Lagnam / லக்னம்">${ta ? 'ல' : 'La'}</b>`);
-      return `<div class="jk-h" style="grid-area:${row}/${col}"><small>${esc(ta ? r.ta : r.en)}</small><span>${inside.join('')}</span></div>`;
-    }).join('')}<div class="jk-mid">${ta ? 'ராசி' : 'Rasi'}</div></div>`;
+      return `<div class="jk-h" style="grid-area:${row}/${col}"><small>${esc(ta ? r.ta : r.en)}</small>${box(r)}</div>`;
+    }).join('')}<div class="jk-mid">${CHARTS[kind][ta ? 1 : 0]}</div></div>`;
   }
-  const oppositeRasi = (en) => {
-    const i = meta.rasis.findIndex((r) => r.en === en);
-    return i < 0 ? '' : meta.rasis[(i + 6) % 12].en;
-  };
-  function planetsHtml(p) {
-    const pl = p.planets || {};
-    return `<div class="jk-title">Jathagam chart <span class="ta">/ ஜாதக கட்டம்</span></div>
-      <div class="hint">Choose the rasi where each planet is placed. / ஒவ்வொரு கிரகமும் இருக்கும் ராசியைத் தேர்வு செய்யவும்.</div>
-      <div class="jk-form"><div class="jk-sel">${meta.planets.map((x) => `<div><label for="f_planet_${x.en}">${esc(x.ta)} <span class="ta">/ ${esc(x.eng === x.en ? x.en : `${x.en} (${x.eng})`)}</span></label><select id="f_planet_${x.en}" name="planet_${x.en}">${optionsHtml('rasis', pl[x.en] || '')}</select></div>`).join('')}</div><div id="jkLive"></div></div>`;
+  // Read-only charts for the profile page. A chart with nothing filled in is not shown.
+  function jathagamChart(p) {
+    const ta = lang === 'ta';
+    const view = (kind, placed) => kattam(kind, ta, (r) => `<span>${meta.grahas.filter((g) => placed[g.en] === r.en)
+      .map((g) => `<b${g.en === 'Lagnam' ? ' class="la"' : ''} title="${esc(both(g))}">${esc(ta ? g.shortTa : g.short)}</b>`).join('')}</span>`);
+    const has = (o) => o && Object.keys(o).length;
+    return (has(p.planets) ? view('rasi', { ...p.planets, Lagnam: p.lagnam }) : '') + (has(p.amsam) ? view('amsam', p.amsam) : '');
   }
+  const oppositeRasi = (en) => meta.rasis[(meta.rasis.findIndex((r) => r.en === en) + 6) % 12].en;
+
+  // Editable charts: every box has 4 dropdowns (Lagnam + 9 planets). A full box grows one more,
+  // because real horoscopes sometimes have 5 or more planets together.
+  const SLOTS = 4;
+  function chartEditor(root, p) {
+    // boxes[kind][rasi] = grahas in that box, in the order they were entered
+    const boxes = {};
+    const fill = (kind, placed) => {
+      boxes[kind] = Object.fromEntries(meta.rasis.map((r) => [r.en, meta.grahas.filter((g) => placed[g.en] === r.en).map((g) => g.en)]));
+    };
+    fill('rasi', { ...(p.planets || (p.rasi ? { Chandran: p.rasi } : {})), Lagnam: p.lagnam });
+    fill('amsam', p.amsam || {});
+    const where = (kind, g) => Object.keys(boxes[kind]).find((r) => boxes[kind][r].includes(g)) || '';
+    const remove = (kind, g) => { const r = where(kind, g); if (r) boxes[kind][r] = boxes[kind][r].filter((x) => x !== g); };
+    // A graha sits in only one box of a chart, so placing it again moves it.
+    const place = (kind, g, rasi) => {
+      if (where(kind, g) === rasi) return;
+      remove(kind, g);
+      if (rasi) boxes[kind][rasi].push(g);
+    };
+    const lagnamSel = $('#f_lagnam', root);
+    const rasiSel = $('#f_rasi', root);
+
+    const slot = (kind, r, i) => {
+      const cur = boxes[kind][r.en][i] || '';
+      const g = findItem(meta.grahas, cur);
+      const opts = meta.grahas.map((x) => {
+        const at = x.en === cur ? '' : where(kind, x.en);
+        return `<option value="${x.en}"${x.en === cur ? ' selected' : ''}>${esc(`${x.shortTa} – ${x.ta} / ${x.en}`)}${at ? ` (✓ ${esc(findItem(meta.rasis, at).ta)})` : ''}</option>`;
+      }).join('');
+      return `<div class="jk-slot${g ? ' on' : ''}${cur === 'Lagnam' ? ' la' : ''}"><i aria-hidden="true">${g ? esc(g.shortTa) : '+'}</i>
+        <select data-kind="${kind}" data-rasi="${r.en}" data-i="${i}" aria-label="${esc(`${CHARTS[kind].join(' ')}, ${both(r)}, ${i + 1}`)}"><option value="">—</option>${opts}</select></div>`;
+    };
+    const draw = (kind) => {
+      const names = kind === 'rasi' ? meta.grahas.filter((g) => g.en !== 'Lagnam') : meta.grahas;
+      $('#jk_' + kind, root).innerHTML = kattam(kind, true, (r) => {
+        const n = boxes[kind][r.en].length;
+        return `<div class="jk-slots">${Array.from({ length: n < SLOTS ? SLOTS : Math.min(n + 1, meta.grahas.length) }, (_, i) => slot(kind, r, i)).join('')}</div>`;
+      }, 'jk-edit') + names.map((g) => `<input type="hidden" name="${kind === 'rasi' ? 'planet' : 'amsam'}_${g.en}" value="${where(kind, g.en)}">`).join('');
+    };
+
+    $('#jkForm', root).addEventListener('change', (e) => {
+      const { kind, rasi, i } = e.target.dataset;
+      if (!kind) return;
+      const g = e.target.value;
+      const old = boxes[kind][rasi][+i];
+      const from = g && where(kind, g);
+      const opposite = { Rahu: 'Ketu', Ketu: 'Rahu' };
+      if (old) remove(kind, old);
+      if (g) {
+        remove(kind, g);
+        boxes[kind][rasi].splice(+i, 0, g);
+        if (from && from !== rasi) toast(`${findItem(meta.grahas, g).ta}: ${findItem(meta.rasis, from).ta} → ${findItem(meta.rasis, rasi).ta}`);
+      }
+      // Rahu and Ketu are always opposite each other, in both charts.
+      if (opposite[old] && g !== opposite[old]) remove(kind, opposite[old]);
+      if (opposite[g]) place(kind, opposite[g], oppositeRasi(rasi));
+      // The Rasi chart and the Lagnam / Rasi fields above describe the same thing: keep them equal.
+      if (kind === 'rasi') {
+        lagnamSel.value = where('rasi', 'Lagnam');
+        if (where('rasi', 'Chandran')) rasiSel.value = where('rasi', 'Chandran');
+      }
+      draw(kind);
+      const at = g ? boxes[kind][rasi].indexOf(g) : +i;
+      const again = $(`select[data-kind="${kind}"][data-rasi="${rasi}"][data-i="${at}"]`, root);
+      if (again) again.focus({ preventScroll: true });
+    });
+    lagnamSel.addEventListener('change', () => { place('rasi', 'Lagnam', lagnamSel.value); draw('rasi'); });
+    rasiSel.addEventListener('change', () => { place('rasi', 'Chandran', rasiSel.value); draw('rasi'); });
+    draw('rasi'); draw('amsam');
+  }
+  const chartsHtml = () => `<div class="jk-title">Jathagam charts <span class="ta">/ ஜாதக கட்டங்கள்</span></div>
+      <div class="hint">Tap + in a box and choose Lagnam (ல) or a planet. / கட்டத்தில் உள்ள + ஐ தொட்டு லக்னம் (ல) அல்லது கிரகத்தைத் தேர்வு செய்யவும்.</div>
+      <div id="jkForm">${Object.entries(CHARTS).map(([k, [en, ta]]) => `<div class="jk-name">${ta} <span class="ta">/ ${en}</span></div><div id="jk_${k}"></div>`).join('')}</div>`;
 
   // Renders the form into `root`. Returns { getFormData() } which builds a FormData ready to send.
   function renderProfileForm(root, profile, { admin = false } = {}) {
@@ -288,7 +357,7 @@ window.VC = (() => {
     for (const sec of FORM) {
       html += `<section class="form-card"><h2>${esc(sec.sec[0])} <span class="ta">${esc(sec.sec[1])}</span></h2><div class="fgrid">`;
       for (const f of sec.fields) {
-        if (f.type === 'planets') { html += `<div class="wide">${planetsHtml(p)}</div>`; continue; }
+        if (f.type === 'charts') { html += `<div class="wide">${chartsHtml()}</div>`; continue; }
         const id = 'f_' + f.k;
         const lab = `<label for="${id}" class="${f.req ? 'req' : ''}">${esc(f.l[0])} <span class="ta">/ ${esc(f.l[1])}</span></label>`;
         const v = p[f.k] == null ? '' : p[f.k];
@@ -356,22 +425,7 @@ window.VC = (() => {
       const r = $('#f_rasi', root);
       if (s && s.rasis.length === 1 && !r.value) { r.value = s.rasis[0]; r.dispatchEvent(new Event('change')); }
     });
-    // Jathagam chart: live preview, plus two fixed rules —
-    // the Moon sits in the person's rasi, and Rahu / Ketu are always opposite each other.
-    const planetSel = (en) => $('#f_planet_' + en, root);
-    const drawChart = () => {
-      const planets = {};
-      for (const x of meta.planets) if (planetSel(x.en).value) planets[x.en] = planetSel(x.en).value;
-      $('#jkLive', root).innerHTML = jathagamChart({ planets, lagnam: $('#f_lagnam', root).value }, true);
-    };
-    for (const x of meta.planets) planetSel(x.en).addEventListener('change', drawChart);
-    $('#f_lagnam', root).addEventListener('change', drawChart);
-    $('#f_rasi', root).addEventListener('change', (e) => { planetSel('Chandran').value = e.target.value; drawChart(); });
-    for (const [a, b] of [['Rahu', 'Ketu'], ['Ketu', 'Rahu']]) {
-      planetSel(a).addEventListener('change', (e) => { planetSel(b).value = oppositeRasi(e.target.value); drawChart(); });
-    }
-    if (!p.planets && p.rasi) planetSel('Chandran').value = p.rasi;
-    drawChart();
+    chartEditor(root, p);
     drawPhotos(); drawJath();
 
     return {
